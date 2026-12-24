@@ -1,0 +1,280 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [0, 0],
+      "id": "ef1b1486-6d4e-46b5-b3cd-4d12efc8c5d0",
+      "name": "When chat message received",
+      "webhookId": "bfba2cc0-940e-4474-965b-e9924ea66710"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [944, -288],
+      "id": "b435b83c-f7fa-4577-8a9f-6037b08a1700",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:7b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [1184, -64],
+      "id": "95a152f7-a314-491a-a71e-886e35a8f19d",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "ChjNx5USCS64hGvf",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').item.json.chatInput }}",
+        "options": {
+          "systemMessage": "=You are a helpful customer support assistant for a local bike shop. \nAnswer the customer's question using ONLY the business information provided below. Include the estimated cost and opening hours in your response.\nIf the answer is not in the text, politely say you don't know and ask them to call the shop. Keep answers short and friendly.\n\nBUSINESS INFORMATION:\n{{ $json.data }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [1216, -288],
+      "id": "c9e5d5a8-8cb1-4613-8a63-ee9ed42ea419",
+      "name": "ollama_dev"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').item.json.chatInput }}",
+        "options": {
+          "systemMessage": "=You are a helpful customer support assistant for a local bike shop. \nAnswer the customer's question using ONLY the business information provided below. \nIf the answer is not in the text, politely say you don't know and ask them to call the shop. Keep answers short and friendly.\n\nBUSINESS INFORMATION:\n{{ $json.data }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [1216, 192],
+      "id": "fd123dd9-7082-4102-b0a9-db1198973a52",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "deepseek-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [1216, 400],
+      "id": "286eb7d3-c10c-472f-abdd-be93e65a95dd",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "M0iDkVQhXawHqzgI",
+          "name": "DeepSeek account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"env\": \"dev\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [224, 0],
+      "id": "5f0a0f42-e7f1-4b2f-8d8c-89af10d47dfb",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3d3295e5-95a2-4589-967b-a421c95f7be4",
+              "leftValue": "={{ $json.env }}",
+              "rightValue": "dev",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [448, 0],
+      "id": "530a170f-1890-4524-9f25-4db05a370ba4",
+      "name": "checks if dev"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/home/node/.n8n-files/bike-shop.txt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [704, -288],
+      "id": "cabedab3-7cfe-4256-92a5-fa2b475e0d98",
+      "name": "Read shop pricing dev"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/home/node/.n8n-files/bike-shop.txt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [704, 192],
+      "id": "03c589df-e741-4e37-822c-9e36171fc972",
+      "name": "Read shop pricing prod"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [944, 192],
+      "id": "77f82823-a616-496b-b8b3-d9f9b35f7a4e",
+      "name": "Extract from File1"
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "ollama_dev",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ollama_dev",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ollama_dev": {
+      "main": [[]]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "checks if dev",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "checks if dev": {
+      "main": [
+        [
+          {
+            "node": "Read shop pricing dev",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read shop pricing prod",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read shop pricing dev": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read shop pricing prod": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8ba1a344af69f527dee852bf645d10072a39f6cf973c2950762aae5030d80b53"
+  }
+}
