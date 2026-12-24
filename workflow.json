@@ -2,34 +2,12 @@
   "nodes": [
     {
       "parameters": {
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
-      "typeVersion": 1.4,
-      "position": [0, 0],
-      "id": "ef1b1486-6d4e-46b5-b3cd-4d12efc8c5d0",
-      "name": "When chat message received",
-      "webhookId": "bfba2cc0-940e-4474-965b-e9924ea66710"
-    },
-    {
-      "parameters": {
-        "operation": "text",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.extractFromFile",
-      "typeVersion": 1.1,
-      "position": [944, -288],
-      "id": "b435b83c-f7fa-4577-8a9f-6037b08a1700",
-      "name": "Extract from File"
-    },
-    {
-      "parameters": {
         "model": "qwen2.5:7b",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
       "typeVersion": 1,
-      "position": [1184, -64],
+      "position": [1168, -80],
       "id": "95a152f7-a314-491a-a71e-886e35a8f19d",
       "name": "Ollama Chat Model",
       "credentials": {
@@ -42,30 +20,16 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "={{ $('When chat message received').item.json.chatInput }}",
+        "text": "=Subject: {{ $('Gmail Trigger').item.json.subject }}\nEmail Body:\n{{ $('Gmail Trigger').item.json.text }}",
         "options": {
           "systemMessage": "=You are a helpful customer support assistant for a local bike shop. \nAnswer the customer's question using ONLY the business information provided below. Include the estimated cost and opening hours in your response.\nIf the answer is not in the text, politely say you don't know and ask them to call the shop. Keep answers short and friendly.\n\nBUSINESS INFORMATION:\n{{ $json.data }}"
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
-      "position": [1216, -288],
+      "position": [1168, -288],
       "id": "c9e5d5a8-8cb1-4613-8a63-ee9ed42ea419",
       "name": "ollama_dev"
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "={{ $('When chat message received').item.json.chatInput }}",
-        "options": {
-          "systemMessage": "=You are a helpful customer support assistant for a local bike shop. \nAnswer the customer's question using ONLY the business information provided below. \nIf the answer is not in the text, politely say you don't know and ask them to call the shop. Keep answers short and friendly.\n\nBUSINESS INFORMATION:\n{{ $json.data }}"
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 3.1,
-      "position": [1216, 192],
-      "id": "fd123dd9-7082-4102-b0a9-db1198973a52",
-      "name": "AI Agent"
     },
     {
       "parameters": {
@@ -74,7 +38,7 @@
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
       "typeVersion": 1,
-      "position": [1216, 400],
+      "position": [1120, 384],
       "id": "286eb7d3-c10c-472f-abdd-be93e65a95dd",
       "name": "DeepSeek Chat Model",
       "credentials": {
@@ -88,6 +52,7 @@
       "parameters": {
         "mode": "raw",
         "jsonOutput": "{\n  \"env\": \"dev\"\n}\n",
+        "includeOtherFields": true,
         "options": {}
       },
       "type": "n8n-nodes-base.set",
@@ -108,7 +73,7 @@
           "conditions": [
             {
               "id": "3d3295e5-95a2-4589-967b-a421c95f7be4",
-              "leftValue": "={{ $json.env }}",
+              "leftValue": "={{ $('Edit Fields').item.json.env }}",
               "rightValue": "dev",
               "operator": {
                 "type": "string",
@@ -123,7 +88,7 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [448, 0],
+      "position": [896, 0],
       "id": "530a170f-1890-4524-9f25-4db05a370ba4",
       "name": "checks if dev"
     },
@@ -134,20 +99,9 @@
       },
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
-      "position": [704, -288],
-      "id": "cabedab3-7cfe-4256-92a5-fa2b475e0d98",
-      "name": "Read shop pricing dev"
-    },
-    {
-      "parameters": {
-        "fileSelector": "/home/node/.n8n-files/bike-shop.txt",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.readWriteFile",
-      "typeVersion": 1.1,
-      "position": [704, 192],
-      "id": "03c589df-e741-4e37-822c-9e36171fc972",
-      "name": "Read shop pricing prod"
+      "position": [448, 0],
+      "id": "4d16bed4-ae8d-4014-b7a7-3e50c59602e9",
+      "name": "Read/Write Files from Disk"
     },
     {
       "parameters": {
@@ -156,34 +110,73 @@
       },
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1.1,
-      "position": [944, 192],
-      "id": "77f82823-a616-496b-b8b3-d9f9b35f7a4e",
-      "name": "Extract from File1"
+      "position": [672, 0],
+      "id": "5ef74f33-f6d8-4933-ab15-3bd9faaa7831",
+      "name": "Extract from File2"
+    },
+    {
+      "parameters": {
+        "chatId": "1384047848",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1680, -80],
+      "id": "0930f015-8b9d-4f69-8b90-f4ca48c6ba60",
+      "name": "Send a text message",
+      "webhookId": "d52a7e9a-a467-4898-9e66-f22f51eecf60",
+      "credentials": {
+        "telegramApi": {
+          "id": "gvsYpJ9YSQkoUase",
+          "name": "@matematyka_bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Subject: {{ $('Gmail Trigger').item.json.subject }}\nEmail Body:\n{{ $('Gmail Trigger').item.json.text }}",
+        "options": {
+          "systemMessage": "=You are a helpful customer support assistant for a local bike shop. \nAnswer the customer's question using ONLY the business information provided below. \nIf the answer is not in the text, politely say you don't know and ask them to call the shop. Keep answers short and friendly.\n\nBUSINESS INFORMATION:\n{{ $json.data }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [1120, 144],
+      "id": "fd123dd9-7082-4102-b0a9-db1198973a52",
+      "name": "deepseek_prod"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "custom",
+              "cronExpression": "* * * * *"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "is:unread subject:\"bike\""
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [0, 0],
+      "id": "030cf161-3d9a-4a0d-a2c4-6b75d64e4fae",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "VA3vUneFP9ch6FXV",
+          "name": "Gmail account"
+        }
+      }
     }
   ],
   "connections": {
-    "When chat message received": {
-      "main": [
-        [
-          {
-            "node": "Edit Fields",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Extract from File": {
-      "main": [
-        [
-          {
-            "node": "ollama_dev",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Ollama Chat Model": {
       "ai_languageModel": [
         [
@@ -196,13 +189,21 @@
       ]
     },
     "ollama_dev": {
-      "main": [[]]
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "DeepSeek Chat Model": {
       "ai_languageModel": [
         [
           {
-            "node": "AI Agent",
+            "node": "deepseek_prod",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -213,7 +214,7 @@
       "main": [
         [
           {
-            "node": "checks if dev",
+            "node": "Read/Write Files from Disk",
             "type": "main",
             "index": 0
           }
@@ -224,47 +225,58 @@
       "main": [
         [
           {
-            "node": "Read shop pricing dev",
+            "node": "ollama_dev",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Read shop pricing prod",
+            "node": "deepseek_prod",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Read shop pricing dev": {
+    "Read/Write Files from Disk": {
       "main": [
         [
           {
-            "node": "Extract from File",
+            "node": "Extract from File2",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Read shop pricing prod": {
+    "Extract from File2": {
       "main": [
         [
           {
-            "node": "Extract from File1",
+            "node": "checks if dev",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Extract from File1": {
+    "deepseek_prod": {
       "main": [
         [
           {
-            "node": "AI Agent",
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
             "type": "main",
             "index": 0
           }
