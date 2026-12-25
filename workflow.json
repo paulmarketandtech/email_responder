@@ -120,7 +120,7 @@
         },
         "simple": false,
         "filters": {
-          "q": "is:unread subject:\"bike\""
+          "q": "is:unread"
         },
         "options": {}
       },
@@ -142,7 +142,10 @@
         "messageId": "={{ $('Gmail Trigger').item.json.id }}",
         "emailType": "text",
         "message": "={{ $json.output.reply_text }}",
-        "options": {}
+        "options": {
+          "senderName": "={{ $('Lookup Client').item.json.client_name }}",
+          "replyToSenderOnly": "={{ true }}"
+        }
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
@@ -170,7 +173,7 @@
             {
               "id": "65e01dfc-f0d3-4696-8fcb-3b00472e4e1e",
               "leftValue": "={{ $('Edit Fields').item.json.env }}",
-              "rightValue": "dev",
+              "rightValue": "prod",
               "operator": {
                 "type": "string",
                 "operation": "equals",
