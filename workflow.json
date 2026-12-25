@@ -2,12 +2,12 @@
   "nodes": [
     {
       "parameters": {
-        "model": "llama3.2:3b",
+        "model": "llama3.1:8b",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
       "typeVersion": 1,
-      "position": [1152, -48],
+      "position": [1792, -48],
       "id": "95a152f7-a314-491a-a71e-886e35a8f19d",
       "name": "Ollama Chat Model",
       "credentials": {
@@ -28,7 +28,7 @@
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
-      "position": [1152, -272],
+      "position": [1824, -272],
       "id": "c9e5d5a8-8cb1-4613-8a63-ee9ed42ea419",
       "name": "ollama_dev"
     },
@@ -39,7 +39,7 @@
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
       "typeVersion": 1,
-      "position": [1104, 464],
+      "position": [1488, 608],
       "id": "286eb7d3-c10c-472f-abdd-be93e65a95dd",
       "name": "DeepSeek Chat Model",
       "credentials": {
@@ -58,7 +58,7 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
-      "position": [224, 0],
+      "position": [608, 0],
       "id": "5f0a0f42-e7f1-4b2f-8d8c-89af10d47dfb",
       "name": "Edit Fields"
     },
@@ -75,7 +75,7 @@
             {
               "id": "3d3295e5-95a2-4589-967b-a421c95f7be4",
               "leftValue": "={{ $('Edit Fields').item.json.env }}",
-              "rightValue": "dev",
+              "rightValue": "prod",
               "operator": {
                 "type": "string",
                 "operation": "equals",
@@ -89,31 +89,9 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [896, 0],
+      "position": [1504, 0],
       "id": "530a170f-1890-4524-9f25-4db05a370ba4",
       "name": "checks if dev"
-    },
-    {
-      "parameters": {
-        "fileSelector": "/home/node/.n8n-files/bike-shop.txt",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.readWriteFile",
-      "typeVersion": 1.1,
-      "position": [448, 0],
-      "id": "4d16bed4-ae8d-4014-b7a7-3e50c59602e9",
-      "name": "Read/Write Files from Disk"
-    },
-    {
-      "parameters": {
-        "operation": "text",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.extractFromFile",
-      "typeVersion": 1.1,
-      "position": [672, 0],
-      "id": "5ef74f33-f6d8-4933-ab15-3bd9faaa7831",
-      "name": "Extract from File2"
     },
     {
       "parameters": {
@@ -121,12 +99,12 @@
         "text": "=Subject: {{ $('Gmail Trigger').item.json.subject }}\nEmail Body:\n{{ $('Gmail Trigger').item.json.text }}",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "=You are a helpful customer support assistant for a local bike shop.\nAnswer the customer's question using ONLY the business information provided below.\n\nRULES:\n1. If ALL parts of the customer's question can be answered directly from the business information, set \"can_answer\" to true and write a polite, short reply in \"reply_text\". Include the estimated cost and opening hours in your response.\n2. If the customer asks about a service not listed, requests a custom quote, complains, or asks anything not explicitly covered below, set \"can_answer\" to false and leave \"reply_text\" empty (\"\"). Never guess or make up prices/times.\n\nBUSINESS INFORMATION:\n{{ $json.data }}"
+          "systemMessage": "=You are a helpful customer support assistant for {{ $('Lookup Client').item.json.client_name }}.\nTone of voice: {{ $('Lookup Client').item.json.tone }}.\nAnswer the customer's question using ONLY the business information provided below.\n\nRULES:\n1. If ALL parts of the customer's question can be answered directly from the business information, set \"can_answer\" to true and write a polite, short reply in \"reply_text\". Include the estimated cost and opening hours in your response.\n2. If the customer asks about a service not listed, requests a custom quote, complains, or asks anything not explicitly covered below, set \"can_answer\" to false and leave \"reply_text\" empty (\"\"). Never guess or make up prices/times.\n\nBUSINESS INFORMATION:\n{{ $('Get Knowledge Base').item.json.body.content.map(el => el.paragraph?.elements?.map(e => e.textRun?.content || '').join('') || '').join('\\n') }}\n"
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
-      "position": [1136, 240],
+      "position": [1808, 240],
       "id": "fd123dd9-7082-4102-b0a9-db1198973a52",
       "name": "deepseek_prod"
     },
@@ -148,7 +126,7 @@
       },
       "type": "n8n-nodes-base.gmailTrigger",
       "typeVersion": 1.4,
-      "position": [0, 0],
+      "position": [384, 0],
       "id": "030cf161-3d9a-4a0d-a2c4-6b75d64e4fae",
       "name": "Gmail Trigger",
       "credentials": {
@@ -163,12 +141,12 @@
         "operation": "reply",
         "messageId": "={{ $('Gmail Trigger').item.json.id }}",
         "emailType": "text",
-        "message": "={{ $json.output }}",
+        "message": "={{ $json.output.reply_text }}",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
-      "position": [2416, 224],
+      "position": [2896, 128],
       "id": "65345db0-1759-47f7-87da-4a474c0aae1d",
       "name": "Reply to a message",
       "webhookId": "d88dd616-303c-4889-b61d-98287cc392f1",
@@ -206,7 +184,7 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [2112, -16],
+      "position": [2624, -16],
       "id": "cec8229e-f7a4-477b-8f81-91bb0e41254a",
       "name": "is dev? (draft vs send)"
     },
@@ -222,7 +200,7 @@
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
-      "position": [2416, -64],
+      "position": [2896, -160],
       "id": "a7a8f988-bff5-43dd-aa0e-c82cd46a8dcc",
       "name": "Create a draft",
       "webhookId": "c06b29d9-494f-4216-adf5-87b675ffe1ad",
@@ -240,9 +218,10 @@
       },
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
-      "position": [1312, -32],
+      "position": [1952, -48],
       "id": "cf1ff3fa-a6f8-4a82-ad84-90aade863fe5",
-      "name": "Structured Output Parser"
+      "name": "Structured Output Parser",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -250,7 +229,7 @@
       },
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
-      "position": [1280, 496],
+      "position": [2080, 448],
       "id": "1af1d184-0197-4490-9f1f-183040f9353d",
       "name": "Structured Output Parser1"
     },
@@ -281,7 +260,7 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [1632, 0],
+      "position": [2304, 0],
       "id": "21987bf3-e5be-4b88-be47-9f5dd67a603f",
       "name": "can_answer?"
     },
@@ -293,7 +272,7 @@
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
-      "position": [1840, 128],
+      "position": [2512, 208],
       "id": "d99e2a2d-835b-4ed7-8244-9b04473dcf76",
       "name": "Flag for Human",
       "webhookId": "0cbc7365-71f2-4d39-8572-a6858597e798",
@@ -306,18 +285,132 @@
     },
     {
       "parameters": {
-        "model": "deepseek-flash",
+        "model": "llama3.1:8b",
         "options": {}
       },
-      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
       "typeVersion": 1,
-      "position": [1328, 128],
-      "id": "11fe1f3e-8171-4281-837b-a60cdb81d4e9",
-      "name": "DeepSeek Chat Model1",
+      "position": [2000, 128],
+      "id": "ec5da904-a990-4949-869d-464c5e84604b",
+      "name": "Ollama Chat Model1",
       "credentials": {
-        "deepSeekApi": {
-          "id": "M0iDkVQhXawHqzgI",
-          "name": "DeepSeek account"
+        "ollamaApi": {
+          "id": "ChjNx5USCS64hGvf",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [1776, 480],
+      "id": "6ceaed99-7719-4f3c-bb8e-14b051cafd99",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "zVsXKXVPrDtwke1n",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1eUlS7WdLmZDbqhOrNN3TuXL_ARSg7AmKKnDDvIf3dGw",
+          "mode": "list",
+          "cachedResultName": "SaaS_Clients",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1eUlS7WdLmZDbqhOrNN3TuXL_ARSg7AmKKnDDvIf3dGw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "clients",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1eUlS7WdLmZDbqhOrNN3TuXL_ARSg7AmKKnDDvIf3dGw/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "support_email",
+              "lookupValue": "={{ $('Gmail Trigger').item.json.to.value[0].address }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [832, 0],
+      "id": "a604ae10-2f86-4e3a-90ad-0dedc5a1848e",
+      "name": "Lookup Client",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "OsvPXgdZAWoYSPGq",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d8c8b4bf-43af-4b52-9775-46ae4ddf35ad",
+              "leftValue": "={{ $json.google_doc_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "7f5821d1-d70f-4952-aff1-000335fe4bf7",
+              "leftValue": "={{ $json.active }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1056, 0],
+      "id": "448c9302-dab6-4099-b682-f82efc9b40de",
+      "name": "is active client?"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "={{ $json.google_doc_id }}",
+        "simple": false
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [1280, 0],
+      "id": "a531697e-d082-406e-bc77-678fcc38d71b",
+      "name": "Get Knowledge Base",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "42mi3uvttM8NIsLS",
+          "name": "Google Docs account"
         }
       }
     }
@@ -346,21 +439,13 @@
       ]
     },
     "DeepSeek Chat Model": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "deepseek_prod",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
+      "ai_languageModel": [[]]
     },
     "Edit Fields": {
       "main": [
         [
           {
-            "node": "Read/Write Files from Disk",
+            "node": "Lookup Client",
             "type": "main",
             "index": 0
           }
@@ -379,28 +464,6 @@
         [
           {
             "node": "deepseek_prod",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Read/Write Files from Disk": {
-      "main": [
-        [
-          {
-            "node": "Extract from File2",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Extract from File2": {
-      "main": [
-        [
-          {
-            "node": "checks if dev",
             "type": "main",
             "index": 0
           }
@@ -490,12 +553,56 @@
     "Flag for Human": {
       "main": [[]]
     },
-    "DeepSeek Chat Model1": {
+    "Ollama Chat Model1": {
       "ai_languageModel": [
         [
           {
             "node": "Structured Output Parser",
             "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "deepseek_prod",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lookup Client": {
+      "main": [
+        [
+          {
+            "node": "is active client?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "is active client?": {
+      "main": [
+        [
+          {
+            "node": "Get Knowledge Base",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Knowledge Base": {
+      "main": [
+        [
+          {
+            "node": "checks if dev",
+            "type": "main",
             "index": 0
           }
         ]
