@@ -2,55 +2,6 @@
   "nodes": [
     {
       "parameters": {
-        "model": "llama3.1:8b",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
-      "typeVersion": 1,
-      "position": [1792, -48],
-      "id": "95a152f7-a314-491a-a71e-886e35a8f19d",
-      "name": "Ollama Chat Model",
-      "credentials": {
-        "ollamaApi": {
-          "id": "ChjNx5USCS64hGvf",
-          "name": "Ollama account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "=Subject: {{ $('Gmail Trigger').item.json.subject }}\nEmail Body:\n{{ $('Gmail Trigger').item.json.text }}",
-        "hasOutputParser": true,
-        "options": {
-          "systemMessage": "=You are a helpful customer support assistant for a local bike shop.\nAnswer the customer's question using ONLY the business information provided below.\n\nRULES:\n1. If ALL parts of the customer's question can be answered directly from the business information, set \"can_answer\" to true and write a polite, short reply in \"reply_text\". Include the estimated cost and opening hours in your response.\n2. If the customer asks about a service not listed, requests a custom quote, complains, or asks anything not explicitly covered below, set \"can_answer\" to false and leave \"reply_text\" empty (\"\"). Never guess or make up prices/times.\n\nBUSINESS INFORMATION:\n{{ $json.data }}"
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 3.1,
-      "position": [1824, -272],
-      "id": "c9e5d5a8-8cb1-4613-8a63-ee9ed42ea419",
-      "name": "ollama_dev"
-    },
-    {
-      "parameters": {
-        "model": "deepseek-flash",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
-      "typeVersion": 1,
-      "position": [1488, 608],
-      "id": "286eb7d3-c10c-472f-abdd-be93e65a95dd",
-      "name": "DeepSeek Chat Model",
-      "credentials": {
-        "deepSeekApi": {
-          "id": "M0iDkVQhXawHqzgI",
-          "name": "DeepSeek account"
-        }
-      }
-    },
-    {
-      "parameters": {
         "mode": "raw",
         "jsonOutput": "{\n  \"env\": \"dev\"\n}\n",
         "includeOtherFields": true,
@@ -58,7 +9,7 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
-      "position": [608, 0],
+      "position": [912, -320],
       "id": "5f0a0f42-e7f1-4b2f-8d8c-89af10d47dfb",
       "name": "Edit Fields"
     },
@@ -89,76 +40,9 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [1504, 0],
+      "position": [480, 48],
       "id": "530a170f-1890-4524-9f25-4db05a370ba4",
       "name": "checks if dev"
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "=Subject: {{ $('Gmail Trigger').item.json.subject }}\nEmail Body:\n{{ $('Gmail Trigger').item.json.text }}",
-        "hasOutputParser": true,
-        "options": {
-          "systemMessage": "=You are a helpful customer support assistant for {{ $('Lookup Client').item.json.client_name }}.\nTone of voice: {{ $('Lookup Client').item.json.tone }}.\nAnswer the customer's question using ONLY the business information provided below.\n\nRULES:\n1. If ALL parts of the customer's question can be answered directly from the business information, set \"can_answer\" to true and write a polite, short reply in \"reply_text\". Include the estimated cost and opening hours in your response.\n2. If the customer asks about a service not listed, requests a custom quote, complains, or asks anything not explicitly covered below, set \"can_answer\" to false and leave \"reply_text\" empty (\"\"). Never guess or make up prices/times.\n\nBUSINESS INFORMATION:\n{{ $('Get Knowledge Base').item.json.body.content.map(el => el.paragraph?.elements?.map(e => e.textRun?.content || '').join('') || '').join('\\n') }}\n"
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 3.1,
-      "position": [1808, 240],
-      "id": "fd123dd9-7082-4102-b0a9-db1198973a52",
-      "name": "deepseek_prod"
-    },
-    {
-      "parameters": {
-        "pollTimes": {
-          "item": [
-            {
-              "mode": "custom",
-              "cronExpression": "* * * * *"
-            }
-          ]
-        },
-        "simple": false,
-        "filters": {
-          "q": "is:unread"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.gmailTrigger",
-      "typeVersion": 1.4,
-      "position": [384, 0],
-      "id": "030cf161-3d9a-4a0d-a2c4-6b75d64e4fae",
-      "name": "Gmail Trigger",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "VA3vUneFP9ch6FXV",
-          "name": "Gmail account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "operation": "reply",
-        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
-        "emailType": "text",
-        "message": "={{ $json.output.reply_text }}",
-        "options": {
-          "senderName": "={{ $('Lookup Client').item.json.client_name }}",
-          "replyToSenderOnly": "={{ true }}"
-        }
-      },
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.2,
-      "position": [2896, 128],
-      "id": "65345db0-1759-47f7-87da-4a474c0aae1d",
-      "name": "Reply to a message",
-      "webhookId": "d88dd616-303c-4889-b61d-98287cc392f1",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "VA3vUneFP9ch6FXV",
-          "name": "Gmail account"
-        }
-      }
     },
     {
       "parameters": {
@@ -187,7 +71,7 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [2624, -16],
+      "position": [1616, 48],
       "id": "cec8229e-f7a4-477b-8f81-91bb0e41254a",
       "name": "is dev? (draft vs send)"
     },
@@ -203,28 +87,16 @@
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
-      "position": [2896, -160],
+      "position": [1936, -96],
       "id": "a7a8f988-bff5-43dd-aa0e-c82cd46a8dcc",
       "name": "Create a draft",
       "webhookId": "c06b29d9-494f-4216-adf5-87b675ffe1ad",
       "credentials": {
         "gmailOAuth2": {
           "id": "VA3vUneFP9ch6FXV",
-          "name": "Gmail account"
+          "name": "lucjano OAuth"
         }
       }
-    },
-    {
-      "parameters": {
-        "jsonSchemaExample": "{\n  \"can_answer\": true,\n  \"reply_text\": \"Your email response goes here.\"\n}\n",
-        "autoFix": true
-      },
-      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
-      "typeVersion": 1.3,
-      "position": [1952, -48],
-      "id": "cf1ff3fa-a6f8-4a82-ad84-90aade863fe5",
-      "name": "Structured Output Parser",
-      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -232,7 +104,7 @@
       },
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
-      "position": [2080, 448],
+      "position": [1040, 336],
       "id": "1af1d184-0197-4490-9f1f-183040f9353d",
       "name": "Structured Output Parser1"
     },
@@ -263,7 +135,7 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [2304, 0],
+      "position": [1296, 64],
       "id": "21987bf3-e5be-4b88-be47-9f5dd67a603f",
       "name": "can_answer?"
     },
@@ -275,31 +147,14 @@
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
-      "position": [2512, 208],
+      "position": [1504, 272],
       "id": "d99e2a2d-835b-4ed7-8244-9b04473dcf76",
       "name": "Flag for Human",
       "webhookId": "0cbc7365-71f2-4d39-8572-a6858597e798",
       "credentials": {
         "gmailOAuth2": {
           "id": "VA3vUneFP9ch6FXV",
-          "name": "Gmail account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "model": "llama3.1:8b",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
-      "typeVersion": 1,
-      "position": [2000, 128],
-      "id": "ec5da904-a990-4949-869d-464c5e84604b",
-      "name": "Ollama Chat Model1",
-      "credentials": {
-        "ollamaApi": {
-          "id": "ChjNx5USCS64hGvf",
-          "name": "Ollama account"
+          "name": "lucjano OAuth"
         }
       }
     },
@@ -310,7 +165,7 @@
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
       "typeVersion": 1,
-      "position": [1776, 480],
+      "position": [800, 352],
       "id": "6ceaed99-7719-4f3c-bb8e-14b051cafd99",
       "name": "OpenRouter Chat Model",
       "credentials": {
@@ -340,7 +195,7 @@
           "values": [
             {
               "lookupColumn": "support_email",
-              "lookupValue": "={{ $('Gmail Trigger').item.json.to.value[0].address }}"
+              "lookupValue": "={{ $('Resend Trigger').item.json.data.to[0] }}"
             }
           ]
         },
@@ -348,7 +203,7 @@
       },
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [832, 0],
+      "position": [1136, -320],
       "id": "a604ae10-2f86-4e3a-90ad-0dedc5a1848e",
       "name": "Lookup Client",
       "alwaysOutputData": true,
@@ -395,7 +250,7 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [1056, 0],
+      "position": [1344, -320],
       "id": "448c9302-dab6-4099-b682-f82efc9b40de",
       "name": "is active client?"
     },
@@ -407,7 +262,7 @@
       },
       "type": "n8n-nodes-base.googleDocs",
       "typeVersion": 2,
-      "position": [1280, 0],
+      "position": [256, 48],
       "id": "a531697e-d082-406e-bc77-678fcc38d71b",
       "name": "Get Knowledge Base",
       "credentials": {
@@ -416,34 +271,150 @@
           "name": "Google Docs account"
         }
       }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Resend Trigger').item.json.data.subject }}\n\nEmail Body:\n{{ $('HTTP Request').item.json.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a helpful customer support assistant for {{ $('Lookup Client').item.json.client_name }}.\nTone of voice: {{ $('Lookup Client').item.json.tone }}.\nAnswer the customer's question using ONLY the business information provided below.\n\nRULES:\n1. If ALL parts of the customer's question can be answered directly from the business information, set \"can_answer\" to true and write a polite, short reply in \"reply_text\". Include the estimated cost and opening hours in your response.\n2. If the customer asks about a service not listed, requests a custom quote, complains, or asks anything not explicitly covered below, set \"can_answer\" to false and leave \"reply_text\" empty (\"\"). Never guess or make up prices/times.\n\nBUSINESS INFORMATION:\n{{ $('Get Knowledge Base').item.json.body.content.map(el => el.paragraph?.elements?.map(e => e.textRun?.content || '').join('') || '').join('\\n') }}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [848, 64],
+      "id": "fd123dd9-7082-4102-b0a9-db1198973a52",
+      "name": "open_router_prod"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.resend.com/emails/receiving/{{ $json.data.email_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [480, -304],
+      "id": "3f8362d4-cbbd-4d76-a8e0-d710bcf401b4",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "ZwrO72r4EYISBpXV",
+          "name": "resend full access"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "apiKey",
+        "from": "={{ $('Lookup Client').item.json.client_name }} <{{ $('Lookup Client').item.json.support_email }}>",
+        "to": "={{ $('Resend Trigger').item.json.data.from }}",
+        "subject": "=Re: {{ $('Resend Trigger').item.json.data.subject }}",
+        "html": "={{ $('can_answer?').item.json.output.reply_text }}",
+        "additionalOptions": {
+          "bcc": "={{ $('Lookup Client').item.json.client_real_email }}",
+          "headers": {
+            "headers": [
+              {
+                "name": "In-Reply-To",
+                "value": "={{ $('Resend Trigger').item.json.data.message_id }}"
+              }
+            ]
+          },
+          "replyTo": "={{ $('Lookup Client').item.json.client_real_email }}"
+        }
+      },
+      "type": "n8n-nodes-resend.resend",
+      "typeVersion": 2.1,
+      "position": [1920, 176],
+      "id": "94afddf4-884d-4ce9-bb31-12f08c4ff3ac",
+      "name": "Send a new email",
+      "webhookId": "79cd0b45-3125-425f-adeb-d7020bf3ea92",
+      "credentials": {
+        "resendApi": {
+          "id": "OGy8nTy1CExUKPdV",
+          "name": "Resend full access"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "events": ["email.received"]
+      },
+      "type": "n8n-nodes-resend.resendTrigger",
+      "typeVersion": 1.1,
+      "position": [256, -304],
+      "id": "6a5ff76f-7cba-4a95-9bd1-2516c876d333",
+      "name": "Resend Trigger",
+      "webhookId": "467ceb3b-d024-421d-a394-a283d9599c86",
+      "credentials": {
+        "resendApi": {
+          "id": "OGy8nTy1CExUKPdV",
+          "name": "Resend full access"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "278dcd2a-02ab-48f6-a8a0-e8f9c71bed2c",
+              "leftValue": "={{ $('Resend Trigger').item.json.data.from }}",
+              "rightValue": "@resend.cjtn8n.org",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "1fe4f288-80a7-4658-af7a-a7ff8bf48027",
+              "leftValue": "={{ $('Resend Trigger').item.json.data.from }}",
+              "rightValue": "noreply",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "9fee9e33-18b3-4cfd-bf5d-08e267235aec",
+              "leftValue": "={{ $('Resend Trigger').item.json.data.from }}",
+              "rightValue": "no-reply",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "548e1dc0-c970-4246-a049-6fca6fbbc865",
+              "leftValue": "={{ $('Resend Trigger').item.json.data.from }}",
+              "rightValue": "mailer-daemon",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [704, -304],
+      "id": "bb7dbfd6-0b97-4564-a6cc-9536fa61d843",
+      "name": "is loop or system mail?"
     }
   ],
   "connections": {
-    "Ollama Chat Model": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "ollama_dev",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "ollama_dev": {
-      "main": [
-        [
-          {
-            "node": "can_answer?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "DeepSeek Chat Model": {
-      "ai_languageModel": [[]]
-    },
     "Edit Fields": {
       "main": [
         [
@@ -457,38 +428,10 @@
     },
     "checks if dev": {
       "main": [
+        [],
         [
           {
-            "node": "ollama_dev",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "deepseek_prod",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "deepseek_prod": {
-      "main": [
-        [
-          {
-            "node": "can_answer?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Gmail Trigger": {
-      "main": [
-        [
-          {
-            "node": "Edit Fields",
+            "node": "open_router_prod",
             "type": "main",
             "index": 0
           }
@@ -506,19 +449,8 @@
         ],
         [
           {
-            "node": "Reply to a message",
+            "node": "Send a new email",
             "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Structured Output Parser": {
-      "ai_outputParser": [
-        [
-          {
-            "node": "ollama_dev",
-            "type": "ai_outputParser",
             "index": 0
           }
         ]
@@ -528,7 +460,7 @@
       "ai_outputParser": [
         [
           {
-            "node": "deepseek_prod",
+            "node": "open_router_prod",
             "type": "ai_outputParser",
             "index": 0
           }
@@ -556,22 +488,11 @@
     "Flag for Human": {
       "main": [[]]
     },
-    "Ollama Chat Model1": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Structured Output Parser",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "OpenRouter Chat Model": {
       "ai_languageModel": [
         [
           {
-            "node": "deepseek_prod",
+            "node": "open_router_prod",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -605,6 +526,50 @@
         [
           {
             "node": "checks if dev",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "open_router_prod": {
+      "main": [
+        [
+          {
+            "node": "can_answer?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "is loop or system mail?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resend Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "is loop or system mail?": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
             "type": "main",
             "index": 0
           }
