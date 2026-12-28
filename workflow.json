@@ -78,11 +78,11 @@
     {
       "parameters": {
         "resource": "draft",
-        "subject": "=Re: {{ $('Gmail Trigger').item.json.subject }}",
+        "subject": "=Re: {{ $('Resend Trigger').item.json.data.subject }}",
         "message": "={{ $json.output.reply_text }}",
         "options": {
           "threadId": "={{ $('Gmail Trigger').item.json.threadId }}",
-          "sendTo": "={{ $('Gmail Trigger').item.json.from.value[0].address }}"
+          "sendTo": "={{ $('Gmail Trigger').item.json.from.value[0].address }}\n{{ $('Resend Trigger').item.json.data.from }}"
         }
       },
       "type": "n8n-nodes-base.gmail",
@@ -100,7 +100,7 @@
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\n  \"can_answer\": true,\n  \"reply_text\": \"Your email response goes here.\"\n}\n"
+        "jsonSchemaExample": "{\n  \"can_answer\": true,\n  \"reply_text\": \"Twoja odpowiedź na maila ma się znaleźć tutaj.\"\n}\n"
       },
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -142,7 +142,7 @@
     {
       "parameters": {
         "operation": "addLabels",
-        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "messageId": "={{ $('Resend Trigger').item.json.data.email_id }}",
         "labelIds": ["Label_8345586943322901309"]
       },
       "type": "n8n-nodes-base.gmail",
@@ -275,10 +275,10 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "={{ $('Resend Trigger').item.json.data.subject }}\n\nEmail Body:\n{{ $('HTTP Request').item.json.text }}",
+        "text": "={{ $('Resend Trigger').item.json.data.subject }}\n\nTreść Maila:\n{{ $('HTTP Request').item.json.text }}",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "=You are a helpful customer support assistant for {{ $('Lookup Client').item.json.client_name }}.\nTone of voice: {{ $('Lookup Client').item.json.tone }}.\nAnswer the customer's question using ONLY the business information provided below.\n\nRULES:\n1. If ALL parts of the customer's question can be answered directly from the business information, set \"can_answer\" to true and write a polite, short reply in \"reply_text\". Include the estimated cost and opening hours in your response.\n2. If the customer asks about a service not listed, requests a custom quote, complains, or asks anything not explicitly covered below, set \"can_answer\" to false and leave \"reply_text\" empty (\"\"). Never guess or make up prices/times.\n\nBUSINESS INFORMATION:\n{{ $('Get Knowledge Base').item.json.body.content.map(el => el.paragraph?.elements?.map(e => e.textRun?.content || '').join('') || '').join('\\n') }}\n"
+          "systemMessage": "=      Jesteś pomocnym pracownikiem obsługi klienta firmy {{ $('Lookup Client').item.json.client_name }}.\n      Zazwyczaj będziesz odpowiadał po Polsku, ale i tak masz się zawsze dostosowywać do klienta.\n      Ton wypowiedzi: {{ $('Lookup Client').item.json.tone }}.\n      Odpowiedz na pytanie klienta, korzystając WYŁĄCZNIE z informacji o firmie podanych poniżej.\n\n      ZASADY:\n      1. Jeśli na WSZYSTKIE części pytania klienta można odpowiedzieć bezpośrednio na podstawie informacji o firmie, ustaw „can_answer” na true i napisz uprzejmą, krótką odpowiedź w polu „reply_text”. W odpowiedzi podaj szacunkowy koszt oraz godziny otwarcia.\n      2. Jeśli klient pyta o usługę, której nie ma na liście, prosi o indywidualną wycenę, składa skargę lub pyta o coś, co nie zostało wyraźnie uwzględnione poniżej, ustaw „can_answer” na „false” i pozostaw pole „reply_text” puste („”). Nigdy nie zgaduj ani nie wymyślaj cen ani godzin.\n\n      INFORMACJE O FIRMIE:\n      {{ $('Get Knowledge Base').item.json.body.content.map(el => el.paragraph?.elements?.map(e => e.textRun?.content || '').join('') || '').join('\\n') }}\n"
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
